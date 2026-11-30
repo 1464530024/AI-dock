@@ -263,6 +263,17 @@ PAGE   （整页可见文本作为单条导出）
 - 锁定状态：显示"错误次数过多，已锁定 N 秒"，键盘整体 `enabled = false` 并置灰，倒计时归零自动恢复
 - 对话框在内容变化时高度会跳（4 位转 6 位多一排圆点），用固定高度容器避免抖动
 
+### 5.8 抽屉手势与 WebView 的冲突处理
+
+`ModalNavigationDrawer` 的 `gesturesEnabled` 默认为 `true`，会在内容区抢先消费横向拖动。这看起来很顺手，但 WebView 里的**滑动验证码**也是横向拖动——手势被抽屉吃掉，滑块永远划不动。
+
+处理方式：
+
+- 把 `gesturesEnabled` 接到 DataStore 偏好 `drawer_swipe_enabled`，**默认 `false`**（有验证码风险的场景优先）
+- 设置页「交互」分组提供开关，由 `onDrawerSwipeChange` 回调同时改 Compose 状态和落盘，无需重启
+- 顶栏 `Menu` 按钮走 `drawerState.open()`，不受 `gesturesEnabled` 影响，保证关闭侧滑后抽屉仍可打开
+- `BackHandler` 里的抽屉优先关闭逻辑保持不变
+
 ## 6. 数据格式
 
 ### `vault.json`

@@ -144,6 +144,9 @@ private fun AiDockScreen(initialId: String, prefs: Prefs) {
     val snackbar = remember { SnackbarHostState() }
 
     var desktopIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // 侧滑抽屉手势：默认关闭，避免与网页里的滑动验证码抢手势。
+    // 从设置页改完后由回调直接改这里，立刻生效，不用重启。
+    var drawerSwipe by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
@@ -225,6 +228,7 @@ private fun AiDockScreen(initialId: String, prefs: Prefs) {
     // 首次进入：读偏好 → 加载上次选中的助手
     LaunchedEffect(Unit) {
         desktopIds = prefs.desktopIds()
+        drawerSwipe = prefs.drawerSwipeEnabled()
         holder.switchTo(current, current.id in desktopIds)
     }
 
@@ -269,6 +273,9 @@ private fun AiDockScreen(initialId: String, prefs: Prefs) {
         Box(Modifier.fillMaxSize()) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
+                // 关掉边缘侧滑：滑动验证码需要横向拖动，原本会被抽屉手势截胡。
+                // 顶部菜单按钮打开抽屉不受影响。
+                gesturesEnabled = drawerSwipe,
                 drawerContent = {
                     AiDockDrawer(
                         current = current,
@@ -453,6 +460,11 @@ private fun AiDockScreen(initialId: String, prefs: Prefs) {
                     SettingsScreen(
                         holder = holder,
                         versionName = VERSION,
+                        drawerSwipe = drawerSwipe,
+                        onDrawerSwipeChange = { enabled ->
+                            drawerSwipe = enabled
+                            scope.launch { prefs.setDrawerSwipeEnabled(enabled) }
+                        },
                         onBack = { showSettings = false }
                     )
                 }

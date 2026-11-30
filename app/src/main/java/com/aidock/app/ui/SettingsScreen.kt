@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -89,6 +90,8 @@ private const val REVEAL_WINDOW_MILLIS = 60_000L
 fun SettingsScreen(
     holder: WebViewHolder,
     versionName: String,
+    drawerSwipe: Boolean,
+    onDrawerSwipeChange: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -252,6 +255,52 @@ fun SettingsScreen(
                 start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp
             )
         ) {
+            // ------------------------------------------------ 交互
+            item { SettingsSectionTitle("交互") }
+
+            item {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = scheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, scheme.outlineVariant.copy(alpha = 0.75f)
+                    )
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        SettingsRow(
+                            icon = {
+                                Icon(
+                                    Icons.Default.Menu, null,
+                                    Modifier.size(19.dp), tint = scheme.primary
+                                )
+                            },
+                            title = "侧滑呼出助手列表",
+                            subtitle = if (drawerSwipe) {
+                                "已开启 · 从屏幕左缘右滑打开（可能与滑动验证码冲突）"
+                            } else {
+                                "已关闭 · 点左上角菜单按钮打开，不干扰滑动验证码"
+                            },
+                            trailing = {
+                                Switch(
+                                    checked = drawerSwipe,
+                                    onCheckedChange = { onDrawerSwipeChange(it) }
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+
+            item {
+                Text(
+                    text = "关掉侧滑后，网页里的滑块验证码、进度条拖动都能正常操作；" +
+                        "助手列表随时可以点左上角的菜单按钮打开。",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
+                )
+            }
+
             // ------------------------------------------------ 账号管理
             item {
                 SettingsSectionTitle("账号管理") {
